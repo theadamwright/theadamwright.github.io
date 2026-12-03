@@ -170,7 +170,7 @@ The same split applies everywhere else in a Postgres deployment. Anything protec
 | Layer | What to check |
 | --- | --- |
 | Client connections, replication | The TLS key exchange, covered above. A physical standby connects with libpq, so the primary's `ssl_groups` should cover it. |
-| Data at rest (TDE) | EDB's Transparent Data Encryption uses AES-XTS, which at 256 bits needs no change. The potential exposure is outside the database, in the TLS session between the KMS client and the KMS when the data key is wrapped or unwrapped. |
+| Data at rest (TDE) | EDB's Transparent Data Encryption uses AES-XTS, which at 256 bits needs no change. The potential exposure is outside the database, in the TLS session between the KMS client and the KMS when the data key is wrapped or unwrapped. TDE runs the wrap and unwrap commands you configure and takes no part in that session. Whether it uses a hybrid group is between the KMS client and the KMS, and the KMS has to support it before the client can negotiate it. |
 | Column encryption (`pgcrypto`) | `pgp_sym_encrypt` with `cipher-algo=aes256` is fine. `pgp_pub_encrypt` only supports RSA and ElGamal keys, and has no post-quantum option. |
 | Backups | A backup encrypted with a symmetric passphrase is fine. One encrypted to a public key isn't, and backups are kept far longer than a session lasts. |
 
@@ -192,7 +192,7 @@ Steps, in order:
 2. Have OpenSSL 3.5 or later on the server and on every client that uses libpq. Older clients still connect, but on a classical group. Drivers with their own TLS stack, such as pgJDBC, need their own check.
 3. Set `ssl_groups = 'X25519MLKEM768:X25519:prime256v1'` and reload. ML-KEM groups only exist in TLS 1.3, so a client limited to TLS 1.2 stays on a classical group. Setting `ssl_min_protocol_version = 'TLSv1.3'` refuses those clients instead.
 4. Check from outside with `openssl s_client -starttls postgres` from OpenSSL 3.5 or later, and look for `Negotiated TLS1.3 group: X25519MLKEM768`. Repeat it after any OpenSSL or Postgres package update.
-5. Look at the layers outside the server's listener: the KMS connection if you are using out of core TDE, backups encrypted to a public key, and poolers.
+5. Look at the layers outside the server's listener: the KMS connection if you are using out-of-core TDE, backups encrypted to a public key, and poolers.
 6. Once every client is on OpenSSL 3.5 or later, drop `X25519` and `prime256v1` from `ssl_groups`. Clients that can't do the hybrid group are then refused, and the server log shows `no suitable key share`.
 
 References:
