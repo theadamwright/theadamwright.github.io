@@ -25,7 +25,7 @@ For TLS 1.3 the replacement is a hybrid group called `X25519MLKEM768`, defined i
 
 ## What a stock server negotiates
 
-I started the official `postgres:19`, `postgres:18` and `postgres:17` images, added a self-signed certificate, set `ssl = on` and changed nothing else. All three images are Debian 13 and link against OpenSSL 3.5.9, so the library supports the hybrid group in every case. The output below is from PostgreSQL 19. I also ran the negotiation checks on RHEL 10.3 with PostgreSQL 19.0 from the PGDG repository, which is on OpenSSL 3.5.9 as well. They came out the same, with one difference covered near the end.
+I started the `postgres:19`, `postgres:18` and `postgres:17` images from Docker Hub, added a self-signed certificate, set `ssl = on` and changed nothing else. These are Docker's images, not the PostgreSQL project's, and they install the PGDG packages on Debian 13. All three link against OpenSSL 3.5.9, so the library supports the hybrid group in every case. The output below is from PostgreSQL 19. I also ran the negotiation checks on RHEL 10.3 with PostgreSQL 19.0 from the PGDG repository, which is on OpenSSL 3.5.9 as well. They came out the same, with one difference covered near the end.
 
 | Server | Default setting | An OpenSSL 3.5 client gets | Can negotiate `X25519MLKEM768` |
 | --- | --- | --- | --- |
